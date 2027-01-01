@@ -1,1 +1,3 @@
 # WIP...
+
+Checkpoint: [latest.pt](https://github.com/pppopipupu/lexninja-model/releases/download/ckpt-130m/latest.pt)
