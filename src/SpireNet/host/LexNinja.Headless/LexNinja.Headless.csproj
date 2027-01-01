@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>LexNinja2</AssemblyName>
+    <Version>3.1.4-headless</Version>
+    <SpireSts2Ref>Plain</SpireSts2Ref>
+    <FrozenMods>$(HostRoot)..\..\..\frozen\mods</FrozenMods>
+    <Ritsu>$(FrozenMods)\RitsuLib</Ritsu>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(FrozenMods)\BaseLib\BaseLib\BaseLib.dll" />
+    <Reference Include="$(Ritsu)\compat\0.114.0\STS2-RitsuLib*.dll" />
+    <Reference Include="$(Ritsu)\shared\STS2-RitsuLib*.dll" />
+    <Reference Include="$(SpireGameDir)SmartFormat.dll" Private="false" />
+    <EmbeddedResource Include="localization\*.json" LogicalName="lex.%(Filename).json" />
+  </ItemGroup>
+</Project>

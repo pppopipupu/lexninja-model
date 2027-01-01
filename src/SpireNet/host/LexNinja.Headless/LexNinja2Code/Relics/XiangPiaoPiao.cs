@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using LexNinja2.LexNinja2Code.Api;
+using LexNinja2.LexNinja2Code.Api.DynamicVars;
+using LexNinja2.LexNinja2Code.Api.Extensions;
+using LexNinja2.LexNinja2Code.Api.Relics;
+using LexNinja2.LexNinja2Code.Powers;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Rooms;
+
+namespace LexNinja2.LexNinja2Code.Relics;
+
+public class XiangPiaoPiao : LexNinja2Relic
+{
+    public override RelicRarity Rarity => RelicRarity.Ancient;
+
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [LexKela.HoverTip()];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new LexKelaVar(2)];
+
+    public override async Task AfterRoomEntered(AbstractRoom room)
+    {
+        if (room is not CombatRoom)
+            return;
+        await PowerCmd.Apply<Pain>(
+            new ThrowingPlayerChoiceContext(),
+            Owner.Creature,
+            1,
+            null,
+            null
+        );
+    }
+
+    public override async Task AfterSideTurnStart(
+        CombatSide side,
+        IReadOnlyList<Creature> creatures,
+        ICombatState combatState
+    )
+    {
+        if (side != Owner.Creature.Side)
+            return;
+
+        await LexKela.Gain(Owner, DynamicVars.LexKela().IntValue, this);
+    }
+
+    public override string PackedIconPath => "XiangPiaoPiao.png".RelicImagePath();
+    protected override string PackedIconOutlinePath => "XiangPiaoPiao.png".RelicImagePath();
+    protected override string BigIconPath => "XiangPiaoPiao.png".BigRelicImagePath();
+
+    public override Task BeforeDeath(Creature creature)
+    {
+        if (creature != Owner.Creature)
+            return Task.CompletedTask;
+
+        return Task.CompletedTask;
+    }
+}

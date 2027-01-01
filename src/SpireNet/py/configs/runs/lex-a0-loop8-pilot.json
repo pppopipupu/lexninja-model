@@ -1,0 +1,71 @@
+{
+  "run_name": "lex-a0-loop8-pilot",
+  "seed": 1217,
+  "topology": "processes",
+  "max_updates": 4,
+  "duration_s": 150,
+  "vocab": "host",
+  "catalog": "host",
+  "model": {
+    "preset": "lex-loop-8m"
+  },
+  "ppo": {
+    "epochs": 1,
+    "minibatch": 512,
+    "micro_batch": 64,
+    "lr": 0.0001,
+    "clip": 0.2,
+    "kl_lr_target": 0.01,
+    "gae": {
+      "gamma": 1,
+      "lam": 0.99,
+      "macro_micro": true,
+      "lam_macro": 0.99,
+      "lam_micro": 0.99,
+      "stitch_segments": true
+    }
+  },
+  "rewards": {
+    "gamma": 1
+  },
+  "episodes": {
+    "lineups": [
+      [
+        "LEX_NINJA2_CHARACTER_LEX_NINJA2",
+        1
+      ]
+    ],
+    "ascensions": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "actor": {
+    "actors": 1,
+    "device": "cuda:0",
+    "use_graphs": false,
+    "max_batch": 12,
+    "min_group": 4,
+    "max_wait_ms": 1,
+    "max_inflight": 2
+  },
+  "hosts": {
+    "real": true,
+    "real_config": "configs/hosts/lexninja.toml",
+    "envs_per_actor": 12,
+    "max_restarts": 1
+  },
+  "learner": {
+    "device": "cuda:0",
+    "iteration_samples": 2048,
+    "ring_capacity_samples": 32768,
+    "max_staleness": 4,
+    "fast": false,
+    "cuda_graphs": false,
+    "micro_tokens": 8192
+  },
+  "max_actor_restarts": 0,
+  "metrics_interval_s": 5
+}

@@ -1,0 +1,48 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using LexNinja2.LexNinja2Code.Api;
+using LexNinja2.LexNinja2Code.Api.Cards;
+using LexNinja2.LexNinja2Code.Api.DynamicVars;
+using LexNinja2.LexNinja2Code.Api.Extensions;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace LexNinja2.LexNinja2Code.Cards.Uncommons;
+
+public class DarknessShoryuKen()
+    : LexNinja2NinjutsuCard(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new NinjutsuVar(1), new DamageVar(8, ValueProp.Move), new PowerVar<WeakPower>(2)];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [NinjaKeyword.Hand];
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
+    {
+        await CommonActions.CardAttack(this, play).Execute(choiceContext);
+        await CommonActions.Apply<WeakPower>(choiceContext, this, play);
+        if (!Ninjutsu(play))
+        {
+            return;
+        }
+        var pile = PileType.Hand.GetPile(Owner);
+        var cardToExhaust = Owner.RunState.Rng.CombatCardSelection.NextItem(pile.Cards);
+        if (cardToExhaust != null)
+        {
+            await CardCmd.Exhaust(choiceContext, cardToExhaust);
+        }
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(4);
+    }
+
+    public override string CustomPortraitPath => $"DarknessShoryuKen_p.png".BigCardImagePath();
+    public override string PortraitPath => $"DarknessShoryuKen.png".CardImagePath();
+    public override string BetaPortraitPath => $"beta/DarknessShoryuKen.png".CardImagePath();
+}

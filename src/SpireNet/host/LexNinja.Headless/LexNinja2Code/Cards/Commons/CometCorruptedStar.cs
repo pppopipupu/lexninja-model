@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using LexNinja2.LexNinja2Code.Api;
+using LexNinja2.LexNinja2Code.Api.Cards;
+using LexNinja2.LexNinja2Code.Api.DynamicVars;
+using LexNinja2.LexNinja2Code.Api.Extensions;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+
+namespace LexNinja2.LexNinja2Code.Cards.Commons;
+
+public class CometCorruptedStar()
+    : LexNinja2Card(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [
+            new LexKelaVar(NinjaHelper.GetValueByChallengeMode(1, 2)),
+            new EnergyVar(1),
+            new NinjutsuVar(1),
+        ];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+        [HoverTipFactory.Static(StaticHoverTip.Energy)];
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
+    {
+        var kela = LexKela.Get(Owner);
+        if (kela > 2)
+        {
+            await LexKela.Spend(this);
+            await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
+        }
+        else
+        {
+            await LexKela.Gain(this);
+        }
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.LexKela().UpgradeValueBy(1);
+    }
+
+    public override string CustomPortraitPath => $"CometCorruptedStar_p.png".BigCardImagePath();
+    public override string PortraitPath => $"CometCorruptedStar.png".CardImagePath();
+    public override string BetaPortraitPath => $"beta/CometCorruptedStar.png".CardImagePath();
+}

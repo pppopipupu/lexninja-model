@@ -1,0 +1,14 @@
+3.11.13 (main, Oct  7 2025, 15:29:59) [MSC v.1944 64 bit (AMD64)] 2.8.0+cu128 NVIDIA GeForce RTX 5070 Ti 2.2.6
+loop8 8025924 params
+48 infer 8 1014 samples/s 7.89 ms/batch 0.07 GiB allocated peak trial_ms [8.27, 7.89, 7.45]
+48 infer 16 2155 samples/s 7.42 ms/batch 0.08 GiB allocated peak trial_ms [7.37, 7.42, 7.43]
+48 infer 32 4365 samples/s 7.33 ms/batch 0.1 GiB allocated peak trial_ms [7.25, 7.43, 7.33]
+48 train 128 5199 samples/s 24.62 ms/batch 1.16 GiB allocated peak trial_ms [23.95, 24.62, 25.3]
+80 infer 8 1029 samples/s 7.78 ms/batch 0.18 GiB allocated peak trial_ms [8.11, 7.75, 7.78]
+80 infer 16 2099 samples/s 7.62 ms/batch 0.2 GiB allocated peak trial_ms [7.62, 7.62, 7.62]
+80 infer 32 4263 samples/s 7.51 ms/batch 0.25 GiB allocated peak trial_ms [7.48, 7.61, 7.51]
+80 train 128 3420 samples/s 37.43 ms/batch 1.97 GiB allocated peak trial_ms [38.4, 37.43, 36.63]
+112 infer 8 1041 samples/s 7.69 ms/batch 0.19 GiB allocated peak trial_ms [7.63, 7.69, 7.78]
+112 infer 16 2162 samples/s 7.4 ms/batch 0.22 GiB allocated peak trial_ms [7.41, 7.33, 7.4]
+112 infer 32 4387 samples/s 7.3 ms/batch 0.27 GiB allocated peak trial_ms [7.18, 7.3, 7.34]
+112 train 128 2786 samples/s 45.94 ms/batch 2.66 GiB allocated peak trial_ms [45.94, 45.73, 46.24]

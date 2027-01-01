@@ -1,0 +1,44 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using LexNinja2.LexNinja2Code.Api;
+using LexNinja2.LexNinja2Code.Api.Cards;
+using LexNinja2.LexNinja2Code.Api.DynamicVars;
+using LexNinja2.LexNinja2Code.Api.Extensions;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace LexNinja2.LexNinja2Code.Cards.Uncommons;
+
+public class DragonPunch()
+    : LexNinja2NinjutsuCard(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DamageVar(18, ValueProp.Move), new CardsVar(2), new NinjutsuVar(1)];
+    public override IEnumerable<CardKeyword> CanonicalKeywords =>
+        [CardKeyword.Retain, NinjaKeyword.Hand];
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
+    {
+        await CommonActions
+            .CardAttack(this, play)
+            .Execute(choiceContext);
+        if (!Ninjutsu(play))
+        {
+            return;
+        }
+        await CommonActions.Draw(this, choiceContext);
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(6);
+        DynamicVars.Cards.UpgradeValueBy(1);
+    }
+
+    public override string CustomPortraitPath => $"DragonPunch_p.png".BigCardImagePath();
+    public override string PortraitPath => $"DragonPunch.png".CardImagePath();
+    public override string BetaPortraitPath => $"beta/DragonPunch.png".CardImagePath();
+}

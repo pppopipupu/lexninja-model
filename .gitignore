@@ -1,0 +1,9 @@
+# 构建产物与缓存
+bin/
+obj/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.tmp
+*.bak

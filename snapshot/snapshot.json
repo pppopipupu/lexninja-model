@@ -1,0 +1,86 @@
+{
+  "capturedLocalDate": "2026-12-21",
+  "timeZone": "Asia/Taipei",
+  "snapshot": "frozen",
+  "fileCount": 276,
+  "bytes": 3318820542,
+  "manifest": "SHA256.csv",
+  "manifestSha256": "EBA65F318E928EF77D7975E1B8E3AB5D01E90C35C543FB024488824E1AC49EDF",
+  "game": {
+    "folder": "game",
+    "appId": "2868840",
+    "steamBranch": "public-beta",
+    "buildId": "27301894",
+    "depotId": "2868841",
+    "depotManifest": "2411481751389687372",
+    "version": "v0.115.0",
+    "commit": "5b7e59a8",
+    "assembly": "game/data_sts2_windows_x86_64/sts2.dll",
+    "sha256": "395DC11003EA6ABED934D9CE13CEC62C151715B30399A0D7805978A4E3BDBBF0"
+  },
+  "mods": [
+    {
+      "id": "BaseLib",
+      "version": "v3.4.10",
+      "workshopId": "3737335127",
+      "workshopManifest": "476862344758093966",
+      "folder": "mods/BaseLib/BaseLib",
+      "descriptor": "BaseLib.json"
+    },
+    {
+      "id": "STS2-RitsuLib",
+      "version": "0.6.24",
+      "workshopId": "3747602295",
+      "workshopManifest": "7764579656300884089",
+      "folder": "mods/RitsuLib",
+      "descriptor": "mod_manifest.json",
+      "observedCompatibilityBaseline": "0.114.0"
+    },
+    {
+      "id": "LexNinja2",
+      "version": "v3.1.4",
+      "workshopId": "3747530622",
+      "workshopManifest": "5711283368600184873",
+      "folder": "mods/LexNinja2",
+      "descriptor": "LexNinja2.json",
+      "settings": "settings/LexNinja2/settings.json",
+      "challengeMode": false
+    }
+  ],
+  "reference": {
+    "url": "https://github.com/YuuLuo/spirenet",
+    "commit": "192d5c650e8156481db515c67fc5fa182e6c7a13",
+    "requiresGame": "v0.114.0",
+    "compatibleOutOfBox": false
+  },
+  "benchmark": {
+    "python": "3.11.13",
+    "numpy": "2.2.6",
+    "torch": "2.8.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "driver": "621.14",
+    "cpu": "AMD Ryzen 9 9900X",
+    "model": {
+      "n_layers": 4,
+      "execution": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "d_model": 320,
+      "d_ff": 1504,
+      "n_heads": 10,
+      "d_id": 64,
+      "d_cond": 64,
+      "parameters": 8025924
+    },
+    "synthetic": true
+  }
+}

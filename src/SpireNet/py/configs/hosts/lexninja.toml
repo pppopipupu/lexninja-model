@@ -1,0 +1,10 @@
+command = ["dotnet", "{repo}/host/out/bin/SpireHost/release/SpireHost.dll", "--serve", "--vocab-dir", "{repo}/host/out/lex-vocab"]
+vocab = "{repo}/host/out/lex-vocab/vocab.json"
+catalog = "{repo}/host/out/lex-vocab/catalog.json"
+
+[env]
+SPIRE_LEX = "1"
+SPIREHOST_GAME_DIR = "{repo}/host/game"
+DOTNET_TieredCompilation = "0"
+DOTNET_TieredPGO = "0"
+

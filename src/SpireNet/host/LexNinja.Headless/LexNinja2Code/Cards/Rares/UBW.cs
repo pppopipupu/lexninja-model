@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using LexNinja2.LexNinja2Code.Api;
+using LexNinja2.LexNinja2Code.Api.Cards;
+using LexNinja2.LexNinja2Code.Api.DynamicVars;
+using LexNinja2.LexNinja2Code.Api.Extensions;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace LexNinja2.LexNinja2Code.Cards.Rares;
+
+public class UBW()
+    : LexNinja2NinjutsuCard(2, CardType.Attack, CardRarity.Rare, TargetType.RandomEnemy)
+{
+    private const string HitCounts = "HitCounts";
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [
+            new NinjutsuVar(1),
+            new DamageVar(8, ValueProp.Move),
+            new CalculationBaseVar(0),
+            new CalculationExtraVar(1),
+            new CalculatedVar(HitCounts).WithMultiplier(
+                (card, _) =>
+                    CombatManager.Instance.History.CardPlaysFinished.Count(e =>
+                        e.CardPlay.Card.Owner == card.Owner
+                        && NinjaHelper.IsBladeRenShu(e.CardPlay.Card)
+                    )
+            ),
+        ];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [NinjaKeyword.Blade];
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
+    {
+        if (!Ninjutsu(play))
+        {
+            return;
+        }
+
+        var hitCount = (int)((CalculatedVar)DynamicVars[HitCounts]).Calculate(play.Target);
+        await CommonActions
+            .CardAttack(this, play, hitCount: hitCount)
+
+            .Execute(choiceContext);
+        ;
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(4);
+    }
+
+    public override string CustomPortraitPath => $"UBW_p.png".BigCardImagePath();
+    public override string PortraitPath => $"UBW.png".CardImagePath();
+    public override string BetaPortraitPath => $"beta/UBW.png".CardImagePath();
+}

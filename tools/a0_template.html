@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蕾忍 · A0 训练与实战记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#223734;font:15px/1.62 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:auto;padding:34px 22px 64px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,4vw,43px);letter-spacing:-1px}
+h2{font-size:22px;margin-top:32px}h3{margin:4px 0 14px;font-size:16px}
+small,.note{font-size:13px;color:#576e69}header{border-bottom:1px solid #cad4cf;padding:0 0 15px}
+.over{letter-spacing:.13em;font-size:12px;font-weight:800;color:#096d5f}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 15px}
+button,select{color:inherit;font:inherit;border:1px solid #c7d1ce;background:#fff;padding:7px 12px;cursor:pointer;border-radius:8px}
+button[aria-pressed=true]{background:#105b53;color:#fff;border-color:#105b53}
+.cards,.split{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}.split{grid-template-columns:1fr 1fr}
+.box{border:1px solid #d9dfd8;border-radius:12px;background:#fff;padding:17px;min-width:0}
+b.big{display:block;font-size:32px;line-height:1.4;color:#0a5f53;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+th{background:#f1f5f1;font-size:13px;color:#53625f}td,th{padding:7px 10px;border-bottom:1px solid #e9ede8}
+.strip{display:block;background:#edf2ef;border-radius:6px;overflow:hidden;width:100%;height:9px}.strip i{display:block;height:100%;background:#148171}
+.row{display:grid;align-items:center;grid-template-columns:minmax(130px,auto) 1fr 58px;gap:12px;margin:10px 0}.row strong{text-align:right}
+#game{max-width:100%}#fight{white-space:normal;min-width:760px}
+#fight td:nth-child(5){font-weight:650;color:#075e55;min-width:130px}#fight tr.turn td{border-top:2px solid #8db7a9}
+#fight td:last-child{width:31%;color:#667571}select{max-width:100%;margin:3px}footer{margin-top:32px}
+@media(max-width:730px){main{padding:20px 12px}.split{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.box{padding:12px}}
+</style>
+<main>
+<header><p class="over">LEXNINJA　/　A0 · 5M　/　2026.12.21</p>
+<h1>蕾忍的通关率与出牌选择</h1>
+<p id="lead"></p><div class="note">单人 A0，挑战模式关闭。下方评估使用训练外的固定地图种子。切换策略可以查看各自的通关率、战斗统计和逐回合记录。</div></header>
+<nav id="modes"></nav>
+<div class="cards" id="cards"></div>
+<p class="note" id="sample"></p>
+<h2>战斗中学到了什么</h2>
+<div class="split">
+<div class="box"><h3>条件出牌率</h3><div id="choices"></div>
+<p class="note">防御两项只看回合首个战斗决策中打击和防御都可用的回合。按当时敌人显示的攻击是否高于已有格挡分组。顺序统计要求两张牌开头均可用、至少有 2 点蕾克拉且当回合都打过。</p></div>
+<div class="box"><h3>常用牌</h3><div class="scroll"><table id="use"></table></div>
+<p class="note">机会按回合去重，表示该牌曾在本回合合法可打。使用率为其中至少打过一次的回合占比。总出牌数含重复出牌。</p></div>
+</div>
+<h2>逐回合抽查</h2>
+<div class="box"><select id="game" aria-label="对局"></select><select id="floor" aria-label="战斗楼层"></select>
+<p class="note" id="caption"></p><div class="scroll"><table id="fight"></table></div>
+<p class="note">数字来自出牌前的观测。敌方为存活可攻击目标的序号与生命值。入伤是显示的单次伤害乘次数后相加，可能随虚弱、击杀和其他效果改变。候选只列合法可打牌，省略自动结算和选牌弹窗。案例按结局与楼层选取，连续防御案例另按出牌行为挑选。</p></div>
+<h2>训练期间的进展</h2><div class="box scroll"><table id="curve"></table></div>
+<p class="note">以每局最后一次采样的策略版本分组，每组约 50 万个学习样本。第 3,012,381 步后启用非战斗菜单防循环。训练同时包含探索和权重更新，不能将这些局与固定权重的独立评估合并计算胜率。</p>
+<footer class="note">本地离线报告 · 数据源为 SpireHost 终局、动作与观察记录。区间为 Wilson 95% 置信区间，仅描述这次训练得到的检查点对地图种子的抽样不确定性。</footer>
+</main>
+<script>
+const data=__RESULTS__;
+const $=id=>document.getElementById(id);
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+const num=n=>n.toLocaleString('zh-CN');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function table(id,cols,rows){
+ $(id).innerHTML='<thead><tr>'+cols.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i&&id==='fight'&&r[0]!=rows[i-1][0]?'turn':'')+'">'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+}
+function options(id,labels){
+ $(id).replaceChildren(...labels.map((text,i)=>new Option(text,i)));
+ $(id).selectedIndex=0;
+}
+function show(k){
+ const m=data.modes[k], t=m.totals;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k)));
+ $('cards').innerHTML=[['完整通关',pct(m.wins,m.n),m.wins+' / '+m.n+' 局'],['进入第二幕',pct(m.act2,m.n),m.act2+' 局'],['进入第三幕',pct(m.act3,m.n),m.act3+' 局'],['平均到达楼层',m.mean_floor,'中位数 '+m.median_floor]].map(([a,b,c])=>'<div class="box"><small>'+a+'</small><b class="big">'+b+'</b>'+c+'</div>').join('');
+ $('sample').textContent='通关率 95% 区间 '+m.interval.map(x=>(x*100).toFixed(2)+'%').join(' 至 ')+'。共计 '+m.n+' 局，未正常胜负结算 '+m.incomplete+' 局，按未通关计。战斗统计只取正常结算局，共 '+num(t.turns)+' 个可观察回合。';
+ $('choices').innerHTML=[['来袭高于格挡时打防御',t.danger_defend,t.danger],['来袭不高于格挡时打防御',t.safe_defend,t.safe],['一字切先于打击',t.cut_before_strike,t.attack_both],['一字切先于握手（首回合）',t.cut_before_shake,t.both],['打出一字切时够忍术费用',t.cut_with_kela,t.cut],['休息和升级可选时回血',t.heal,t.rest_choice],['仍有牌可打时主动结束¹',t.legal_end,t.turns_legal]].map(([label,x,y])=>'<div class="row" title="'+(x||0)+' / '+(y||0)+'"><span>'+label+'</span><span class="strip"><i style="width:'+((x||0)*100/(y||1))+'%"></i></span><strong>'+pct(x||0,y)+'</strong></div>').join('')+'<small>¹ 分母为出现过可打牌的回合。将鼠标移到一项上查看分子与分母。</small>';
+ table('use',['卡牌','打出次数','机会','使用率'],m.top.map(([s,n,a,b])=>[s,num(n),num(b),pct(a,b)]));
+ options('game',m.games.map(g=>g.title));
+ function fight(){
+   const g=m.games[+$('game').value], f=g.battles[+$('floor').value];
+   $('caption').textContent='种子 '+g.seed+'　·　'+g.title;
+   table('fight',['回合','生命 / 格挡 / 入伤','能量 / 蕾克拉','敌方','动作','可打的牌'],f.rows);
+ }
+ function game(){options('floor',m.games[+$('game').value].battles.map(b=>b.label));fight()}
+ $('game').onchange=game;$('floor').onchange=fight;game()
+}
+$('lead').textContent=data.lead;
+data.modes.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.name;b.onclick=()=>show(i);$('modes').append(b)});
+table('curve',['学习样本（万）','对局','平均层数','进入第二幕','进入第三幕','通关局','通关率','平均击败精英'],data.history.map(r=>[r.samples_start/1e4+' – '+Math.round(r.samples_end/1e4),num(r.games),r.mean_floor,pct(r.act2,r.games),pct(r.act3,r.games),r.wins,pct(r.wins,r.games),r.mean_elites]));
+show(0)
+</script></html>

@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using BaseLib.Utils;
+using LexNinja2.LexNinja2Code.Api;
+using LexNinja2.LexNinja2Code.Api.Cards;
+using LexNinja2.LexNinja2Code.Api.Extensions;
+using LexNinja2.LexNinja2Code.Cards.Tokens;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace LexNinja2.LexNinja2Code.Cards.Commons;
+
+public class ItalySilverSlash()
+    : LexNinja2Card(1, CardType.Attack, CardRarity.Common, TargetType.RandomEnemy)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DamageVar(4, ValueProp.Move), new RepeatVar(2), new CardsVar(2)];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+        [HoverTipFactory.FromCard<LanBlade>()];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [NinjaKeyword.Blade];
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
+    {
+        await CommonActions
+            .CardAttack(
+                this,
+                play,
+                hitCount: DynamicVars.Repeat.IntValue
+            )
+            .Execute(choiceContext);
+        await CommonActions.Draw(this, choiceContext);
+        for (var i = 0; i < DynamicVars.Cards.BaseValue; ++i)
+            await CardPileCmd.AddGeneratedCardToCombat(
+                    CombatState!.CreateCard<LanBlade>(Owner),
+                    PileType.Draw,
+                    Owner,
+                    CardPilePosition.Random
+                );
+    }
+
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Repeat.UpgradeValueBy(1);
+        DynamicVars.Cards.UpgradeValueBy(1);
+    }
+
+    public override string CustomPortraitPath => "ItalySilverSlash.png".BigCardImagePath();
+    public override string PortraitPath => "ItalySilverSlash.png".CardImagePath();
+    public override string BetaPortraitPath => "beta/ItalySilverSlash.png".CardImagePath();
+}

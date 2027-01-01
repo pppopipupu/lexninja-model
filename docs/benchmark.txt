@@ -1,0 +1,16 @@
+3.11.13 (main, Oct  7 2025, 15:29:59) [MSC v.1944 64 bit (AMD64)] 2.8.0+cu128 NVIDIA GeForce RTX 5070 Ti 2.2.6
+loop8 8025924 params
+80 infer 64 7573 samples/s 8.45 ms/batch 0.22 GiB allocated peak trial_ms [8.52, 7.99, 8.45]
+80 train 256 3694 samples/s 69.29 ms/batch 3.84 GiB allocated peak trial_ms [71.1, 69.29, 68.26]
+112 infer 64 7096 samples/s 9.02 ms/batch 0.39 GiB allocated peak trial_ms [9.02, 9.18, 8.61]
+112 train 256 2722 samples/s 94.06 ms/batch 5.15 GiB allocated peak trial_ms [97.67, 94.06, 93.97]
+flat8 8025924 params
+80 infer 64 11693 samples/s 5.47 ms/batch 0.23 GiB allocated peak trial_ms [5.48, 5.47, 5.46]
+80 train 256 7114 samples/s 35.98 ms/batch 2.08 GiB allocated peak trial_ms [36.21, 35.98, 35.95]
+112 infer 64 11582 samples/s 5.53 ms/batch 0.38 GiB allocated peak trial_ms [5.53, 5.51, 5.53]
+112 train 256 5275 samples/s 48.53 ms/batch 2.74 GiB allocated peak trial_ms [47.99, 49.75, 48.53]
+flat4 4134308 params
+80 infer 64 12040 samples/s 5.32 ms/batch 0.16 GiB allocated peak trial_ms [5.32, 5.27, 5.37]
+80 train 256 10332 samples/s 24.78 ms/batch 1.4 GiB allocated peak trial_ms [24.76, 24.78, 24.78]
+112 infer 64 11716 samples/s 5.46 ms/batch 0.25 GiB allocated peak trial_ms [5.43, 5.46, 5.56]
+112 train 256 7605 samples/s 33.66 ms/batch 1.84 GiB allocated peak trial_ms [32.7, 33.66, 33.7]
